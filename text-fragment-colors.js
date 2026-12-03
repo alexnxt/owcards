@@ -47,9 +47,9 @@ function paintFragmentLine(c,parts,x,y,style){
  let prefix='',run='',previous;
  let position=x;
  const paint=(text,color,at)=>{
-  const ink=color||style.color;
+  const ink=color||style.paint||style.color;
   c.fillStyle=ink;
-  richPaint(c,text,at,y,color?{...style,color:ink}:style);
+  richPaint(c,text,at,y,color?{...style,color:ink,paint:ink}:style);
  };
  for(const {char,color} of parts){
   if(style.letterSpacing){
@@ -66,7 +66,7 @@ function paintFragmentLine(c,parts,x,y,style){
   previous=color;
  }
  if(run)paint(run,previous,x+c.measureText(prefix).width);
- c.fillStyle=style.color;
+ c.fillStyle=style.paint||style.color;
 }
 
 document.addEventListener('DOMContentLoaded',()=>{

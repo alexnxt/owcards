@@ -1,0 +1,4 @@
+// Optional card decoration, rendered in the shared preview/export pipeline.
+function defaultCardFrame(){return {enabled:false,color:'#b59760',width:2,inset:4.5}}
+function validCardFrame(p){const f=p.cardFrame;return f===undefined||!!f&&typeof f==='object'&&!Array.isArray(f)&&typeof f.enabled==='boolean'&&/^#[a-f\d]{6}$/i.test(f.color)&&Number.isFinite(f.width)&&f.width>=1&&f.width<=16&&Number.isFinite(f.inset)&&f.inset>=0&&f.inset<=20}
+function drawCardFrame(c,p,w,h){const f=p.cardFrame;if(!f?.enabled)return;const unit=Math.min(w,h)/1080,line=f.width*unit,inset=Math.max(line/2,f.inset*Math.min(w,h)/100);c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.shadowColor='transparent';c.setLineDash([]);c.strokeStyle=f.color;c.lineWidth=line;c.strokeRect(inset,inset,w-2*inset,h-2*inset);c.restore()}

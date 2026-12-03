@@ -144,6 +144,7 @@
   }
   restore.hidden=scope!=='selection';
   unify.disabled=!colors().some(Boolean);
+  window.owSyncTextGradient?.();
  }
  for(const button of controls.querySelectorAll('[data-color-scope]'))button.onclick=()=>{
   scope=button.dataset.colorScope;
