@@ -20,6 +20,7 @@ create.onclick=()=>{
   if(!reusing){
     if(state.pages.length>=30)return toast('Puedes mantener hasta 30 tarjetas activas. Cierra alguna para crear otra.');
     const next=applyCardDesign(fresh(),captureCardDesign(state.pages[state.current]));
+    next.textPositions={};next.textLocks={};
     window.owSignatures?.applyNew(next);
     next.initialSignature=next.brand.trim();
     state.pages.push(next);

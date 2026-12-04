@@ -43,7 +43,7 @@
    const count=sourceOrder.length,locked=page.crops.slice(0,count).filter(crop=>crop.locked).length;
    for(const card of $('imageList').querySelectorAll('.photo-card')){
     const index=+card.dataset.photoIndex,bar=card.querySelector('.photo-zoom-scope'),heading=card.querySelector('.photo-heading'),input=card.querySelector('input[aria-label^="Acercamiento"]');
-    if(!bar||!input)continue;
+    if(!bar||!input||!page.crops[index])continue;
     bar.hidden=count<2;
     bar.querySelectorAll('[data-zoom-scope]').forEach(button=>setEditorAttribute(button,'aria-pressed',String(button.dataset.zoomScope===mode)));
     const selected=targets(index),values=new Set(selected.map(i=>page.crops[i].zoom));

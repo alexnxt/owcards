@@ -172,6 +172,7 @@
    input.before(wrapper);wrapper.append(input,button);
   }
  }
+ window.owAttachColorSamplers=attach;
  attach();
  document.addEventListener('DOMContentLoaded',attach,{once:true});
 })();

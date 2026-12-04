@@ -29,7 +29,7 @@ function drawLateralBackdrop(c,p,w,h){
  const right=p.layout==='textRight',blur=p.sideBlur,im=picture(sources(p)[0]);
  if(blur&&im){
   let imageIds=sources(p).map(src=>{let image=picture(src);if(!image)return 0;if(!lateralImageIds.has(image))lateralImageIds.set(image,lateralNextId++);return lateralImageIds.get(image)});
-  let key=JSON.stringify([w,h,p.bg,imageIds,p.crops,p.collageStyle,p.gap,p.margin,p.imageFit,p.fillMode,p.fillColor,p.edgeFade,p.fadeEdges,p.grain,blur]),cached=lateralBlurCache.get(im),scale=Math.min(1,640/Math.max(w,h)),W=Math.ceil(w*scale),H=Math.ceil(h*scale);
+  let key=JSON.stringify([w,h,p.bg,imageIds,p.crops,p.collageStyle,p.gap,p.margin,p.imageFit,p.fillMode,p.fillColor,p.edgeFade,p.fadeEdges,p.grain,p.seamBlend,blur]),cached=lateralBlurCache.get(im),scale=Math.min(1,640/Math.max(w,h)),W=Math.ceil(w*scale),H=Math.ceil(h*scale);
   if(!cached||cached.key!==key){
    let layer=document.createElement('canvas');layer.width=W;layer.height=H;let ctx=layer.getContext('2d'),bleed=blur*scale*3;
    ctx.filter='blur('+blur*scale+'px)';ctx.drawImage(c.canvas,-bleed,-bleed,W+2*bleed,H+2*bleed);cached={key,layer};lateralBlurCache.set(im,cached);

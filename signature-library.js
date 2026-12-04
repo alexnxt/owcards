@@ -4,6 +4,7 @@
  function validSignature(s){return s&&typeof s.text==='string'&&s.text.length<=1000&&s.style&&validTextStyles({brand:s.style})}
  try{let saved=JSON.parse(localStorage.getItem(storageKey));if(saved&&Array.isArray(saved.items)){prefs.items=saved.items.filter(x=>validSignature(x)&&typeof x.id==='string').slice(0,3);prefs.defaultId=prefs.items.some(x=>x.id===saved.defaultId)?saved.defaultId:null;prefs.last=validSignature(saved.last)?saved.last:null}}catch{}
  function save(){try{localStorage.setItem(storageKey,JSON.stringify(prefs));return true}catch{toast('No se pudieron guardar las firmas. Revisa el espacio del navegador.');return false}}
+ window.owRememberSignature=remember;
  const capture=p=>({text:p.brand,style:structuredClone(richStyle(p,'brand'))});
  function apply(p,signature){p.brand=signature.text;p.textStyles??={};p.textStyles.brand=structuredClone(signature.style)}
  window.owSignatures={applyNew:p=>{let signature=prefs.items.find(x=>x.id===prefs.defaultId)||prefs.last||capture(state.pages[state.current]);apply(p,signature)}};
