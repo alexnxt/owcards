@@ -1,0 +1,24 @@
+/* One navigation row, backed by the existing inspector controls. */
+#contextActionDock #contextDockActions button{flex-direction:column!important;gap:4px!important;min-height:56px!important;flex-basis:70px!important;width:70px!important;padding:5px 4px!important}
+#contextActionDock #contextDockActions button>.dock-action-label{display:block!important;font-size:11px!important;line-height:1.25;white-space:nowrap}
+#contextActionDock #contextDockActions .split-add-text{align-items:stretch}
+#contextActionDock #contextDockActions .split-add-text>.text-type-menu{flex-basis:44px!important;width:44px!important}
+#contextActionDock #contextDockActions #quickTextCopyStyle{min-width:82px;flex-basis:82px!important;width:82px!important}
+.retired-format-action{display:none!important}
+#contextActionDock svg,#selectionControlShortcuts svg{width:22px;height:22px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:none}
+#contextActionDock .dock-action-icon{width:24px;height:24px;min-height:24px;display:grid;place-items:center}
+#contextActionDock .context-dock-heading #quickTextDelete{flex:0 0 44px;width:44px;min-height:44px;padding:8px}
+html[data-theme] #contextActionDock #quickTextDelete:is(:hover,:focus-visible){color:#d94b46!important;background:color-mix(in srgb,#d94b46 12%,var(--ui-panel))!important}
+#selectionControlShortcuts{display:flex;align-items:center;gap:4px;justify-content:center;flex:0 0 auto;min-width:0;margin:0 0 12px;padding:4px 0}
+#selectionControlShortcuts[hidden],.control-shortcut[hidden]{display:none!important}
+#selectionControlShortcuts .control-shortcut{display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:5px 2px;gap:4px}
+#selectionControlShortcuts .dock-action-label{font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#contextDockActions>.control-shortcut{display:flex;flex:0 0 52px;flex-direction:column;align-items:center;justify-content:center;min-width:44px;min-height:48px;gap:3px;padding:4px 3px}
+#contextActionDock #contextDockActions.dock-primary>.control-shortcut{flex-direction:column;gap:3px;min-height:48px}
+#contextDockActions.dock-primary>.control-shortcut>.dock-action-label{display:block;font-size:10px}
+#contextInspectorBack.control-shortcut-back{width:auto;flex:0 0 auto;gap:7px;padding:7px 9px;max-width:100%;font-size:12px}
+#contextInspectorBack>span{display:none}
+#contextInspectorBack.control-shortcut-back>span{display:inline}
+.shortcut-control-highlight{outline:2px solid var(--ui-accent);outline-offset:3px;border-radius:10px;scroll-margin-block:12px}
+html[data-theme] #selectionControlShortcuts button[aria-pressed=true]{color:var(--ui-accent)!important;background:var(--ui-active)!important}
+@media(max-width:850px){#selectionControlShortcuts:not([data-selection-type=overlay]){display:none!important}#toolDrawer .drawer-heading:has(#contextInspectorBack.control-shortcut-back:not([hidden])){flex-wrap:wrap}#contextInspectorBack.control-shortcut-back{order:-2;width:44px;flex:0 0 44px;padding:8px}#contextInspectorBack.control-shortcut-back>span{display:none}.drawer-heading:has(#contextInspectorBack.control-shortcut-back:not([hidden])) #selectionContext{min-width:90px}}

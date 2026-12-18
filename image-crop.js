@@ -1,5 +1,20 @@
 function validCropRegion(r){return r===undefined||!!r&&typeof r==='object'&&['x','y','width','height'].every(k=>Number.isFinite(r[k]))&&r.x>=0&&r.y>=0&&r.width>=.02&&r.height>=.02&&r.x+r.width<=1.00001&&r.y+r.height<=1.00001}
 const croppedPhotoCache=new WeakMap();
+// Inspect alpha once per decoded image/crop. Stripe reads bound temporary memory.
+const photoTransparencyCache=new WeakMap();
+function photoHasTransparency(image){
+ if(!image?.width||!image?.height)return false;
+ if(photoTransparencyCache.has(image))return photoTransparencyCache.get(image);
+ if(/^data:image\/jpeg[;,]/i.test(image.src||'')){photoTransparencyCache.set(image,false);return false}
+ const canvas=document.createElement('canvas'),width=image.width,height=image.height;let transparent=false;
+ try{
+  canvas.width=Math.min(128,width);canvas.height=Math.min(128,height);const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0,canvas.width,canvas.height);
+  const hasAlpha=data=>{for(let i=3;i<data.length;i+=4)if(data[i]<255)return true;return false};
+  transparent=hasAlpha(context.getImageData(0,0,canvas.width,canvas.height).data);
+  if(!transparent){canvas.width=width;canvas.height=Math.min(64,height);for(let y=0;y<height&&!transparent;y+=64){const rows=Math.min(64,height-y);context.clearRect(0,0,width,canvas.height);context.drawImage(image,0,y,width,rows,0,0,width,rows);transparent=hasAlpha(context.getImageData(0,0,width,rows).data)}}
+  photoTransparencyCache.set(image,transparent);return transparent;
+ }finally{canvas.width=canvas.height=1}
+}
 function croppedPhoto(im,region){if(!region)return im;let key=[region.x,region.y,region.width,region.height].join(','),stored=croppedPhotoCache.get(im);if(stored?.key===key)return stored.canvas;let cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*region.width));cv.height=Math.max(1,Math.round(im.height*region.height));cv.getContext('2d').drawImage(im,im.width*region.x,im.height*region.y,im.width*region.width,im.height*region.height,0,0,cv.width,cv.height);croppedPhotoCache.set(im,{key,canvas:cv});return cv}
 function cropBox(anchor,point,ratio,iw,ih){let sx=point.x<anchor.x?-1:1,sy=point.y<anchor.y?-1:1,w=Math.max(.02,Math.abs(point.x-anchor.x)),h=Math.max(.02,Math.abs(point.y-anchor.y));if(ratio){let q=ratio*ih/iw;h=w/q;let factor=Math.min(1,(sx>0?1-anchor.x:anchor.x)/w,(sy>0?1-anchor.y:anchor.y)/h);w*=factor;h*=factor;if(w<.02||h<.02)return null}return {x:sx>0?anchor.x:anchor.x-w,y:sy>0?anchor.y:anchor.y-h,width:w,height:h}}
 function initCropTool(){let draft=null,gesture=null,canvas=$('cropCanvas'),modal=$('cropDialog');const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function coordinates(e){let r=canvas.getBoundingClientRect();return {x:clamp((e.clientX-r.left)/r.width,0,1),y:clamp((e.clientY-r.top)/r.height,0,1)}}function paint(){if(!draft)return;let {im,region:r}=draft;canvas.width=im.width;canvas.height=im.height;let c=canvas.getContext('2d');c.drawImage(im,0,0);let x=r.x*im.width,y=r.y*im.height,w=r.width*im.width,h=r.height*im.height,scale=im.width/Math.max(1,canvas.getBoundingClientRect().width);c.fillStyle='rgba(0,0,0,.58)';c.beginPath();c.rect(0,0,im.width,im.height);c.rect(x,y,w,h);c.fill('evenodd');c.strokeStyle='#ffffff';c.lineWidth=2*scale;c.strokeRect(x,y,w,h);c.globalAlpha=.5;c.lineWidth=scale;for(let t of [1/3,2/3]){c.beginPath();c.moveTo(x+w*t,y);c.lineTo(x+w*t,y+h);c.moveTo(x,y+h*t);c.lineTo(x+w,y+h*t);c.stroke()}c.globalAlpha=1;c.fillStyle='#dded96';for(let [cx,cy] of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]]){c.beginPath();c.arc(cx,cy,5*scale,0,Math.PI*2);c.fill()}for(let k of ['x','y','width','height']){$('crop-'+k).value=Math.round(r[k]*1000)/10}$('cropSize').textContent=Math.round(w)+' × '+Math.round(h)+' px'}

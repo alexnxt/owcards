@@ -4,6 +4,7 @@
  let active=null,gesture=null,lastListPage=null,lastLayers=[];
  const selected=()=>active?.page===state.pages[state.current]?active.page.overlays.find(layer=>layer.id===active.id)||null:null;
  window.owSelectedOverlay=()=>{const layer=selected();return layer?{page:active.page,layer}:null};
+ window.owChooseOverlay=id=>{const layer=state.pages[state.current].overlays.find(layer=>layer.id===id);if(layer)choose(layer)};
  const add=document.createElement('button'),file=document.createElement('input'),panel=document.createElement('div'),photoOpacity=document.createElement('div'),outline=document.createElement('div');
  add.id='addOverlayImage';add.type='button';add.innerHTML=editorIcon('photos')+'<span>Superponer imagen</span>';
  file.type='file';file.hidden=true;file.accept='image/png,image/jpeg,image/webp';file.id='overlayImageFile';
@@ -56,6 +57,7 @@
    const layer={id:crypto.randomUUID(),src,x:50,y:50,width:Math.min(40,60*cv.height/cv.width*(image.naturalWidth/image.naturalHeight)),ratio:image.naturalWidth/image.naturalHeight,opacity:100,locked:false};
    layer.width=Math.max(5,layer.width);
    historyGroup=null;page.overlays.push(layer);choose(layer);sync();persist();historyGroup=null;
+   window.dispatchEvent(new CustomEvent('owcards-overlay-added',{detail:{page,layer}}));
   }catch{toast('No se pudo abrir la imagen superpuesta.')}
   finally{add.disabled=false}
  };

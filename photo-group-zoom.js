@@ -85,7 +85,7 @@
  window.owApplyPhotoZoom=(target,index,value,input)=>{
   ensure();
   if(target!==page)return false;
-  const selected=targets(index),zoom=Math.max(1,Math.min(3,Math.round(value*20)/20));
+  const selected=targets(index),zoom=Math.max(.25,Math.min(3,Math.round(value*20)/20));
   if(!selected.length){update();return true}
   let changed=false;
   for(const i of selected)if(page.crops[i].zoom!==zoom){page.crops[i].zoom=zoom;changed=true}

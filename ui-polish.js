@@ -7,6 +7,7 @@
  toggle.id='toggleImageFit';toggle.type='button';
  fit.hidden=true;fitBox.append(toggle);
  function updateFit(){
+  fit.disabled=state.pages[state.current].crops.some(crop=>crop.locked);
   const mode=state.pages[state.current].imageFit==='contain'?'contain':'cover';
   const complete=mode==='contain',name=complete?'Foto completa':'Llenar marco';
   const hint=complete?'Cambiar a llenar marco (puede recortar la foto)':'Cambiar a foto completa (con fondo de relleno)';
@@ -19,6 +20,7 @@
   setEditorProperty(toggle,'disabled',fit.disabled);
  }
  toggle.onclick=()=>{
+  if(fit.disabled)return;
   historyGroup=null;
   fit.value=state.pages[state.current].imageFit==='contain'?'cover':'contain';
   fit.dispatchEvent(new Event('input',{bubbles:true}));

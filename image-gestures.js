@@ -17,7 +17,7 @@
  function apply(g,factor,anchor,current){
   if(!valid(g))return false;const o=g.original;
   if(g.layer){const size=clamp(o.width*factor,5,100),ratio=size/o.width;g.layer.width=size;g.layer.x=clamp((current.x+(o.x/100*cv.width-anchor.x)*ratio)/cv.width*100,0,100);g.layer.y=clamp((current.y+(o.y/100*cv.height-anchor.y)*ratio)/cv.height*100,0,100)}
-  else{const z=clamp(o.zoom*factor,1,3),[x,y,w,h]=g.box,oldW=g.pw*o.zoom,oldH=g.ph*o.zoom,newW=g.pw*z,newH=g.ph*z;g.crop.zoom=z;
+  else{const z=clamp(o.zoom*factor,.25,3),[x,y,w,h]=g.box,oldW=g.pw*o.zoom,oldH=g.ph*o.zoom,newW=g.pw*z,newH=g.ph*z;g.crop.zoom=z;
    for(const [axis,a,b,start,size,oldSize,newSize]of [['x',anchor.x,current.x,x,w,oldW,newW],['y',anchor.y,current.y,y,h,oldH,newH]]){const origin=start+(size-oldSize)*o[axis]/100,fraction=(a-origin)/oldSize,span=size-newSize;g.crop[axis]=Math.abs(span)<.001?o[axis]:clamp((b-fraction*newSize-start)/span*100,0,100)}
   }
   requestEditorPreview();return true;
