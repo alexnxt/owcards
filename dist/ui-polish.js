@@ -19,7 +19,8 @@
   }
   setEditorProperty(toggle,'disabled',fit.disabled);
  }
- toggle.onclick=()=>{
+ toggle.onclick=(event)=>{
+  event.preventDefault();event.stopPropagation();
   if(fit.disabled)return;
   historyGroup=null;
   const page=state.pages[state.current];
