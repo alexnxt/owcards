@@ -1143,10 +1143,19 @@ html[data-theme] #contextActionDock #quickTextDelete:is(:hover,:focus-visible){c
 #contextInspectorBack.control-shortcut-back>span{display:inline}
 .shortcut-control-highlight{outline:2px solid var(--ui-accent);outline-offset:3px;border-radius:10px;scroll-margin-block:12px}
 #selectionControlShortcuts[data-selection-type=photo]{display:none!important}
-#photoInputRow{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:4px}
-#photoInputRow>*{flex:1 0 64px;min-width:64px}
-#photoInputRow #addOverlayImage{width:auto;flex:1 0 64px}
-#photoInputRow .control-shortcut{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;font-size:11px;min-height:44px}
+#photoInputRow{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:thin;padding:2px 1px 7px;align-items:stretch}
+#photoInputRow>*{box-sizing:border-box;flex:1 0 88px;min-width:88px;min-height:58px;border-radius:12px;gap:5px;font-size:12px;line-height:1.1;white-space:normal;text-align:center}
+#photoInputRow .upload{position:relative}
+#photoInputRow .upload:before{content:none}
+#photoInputRow .photo-action-visual{display:flex;flex-direction:column;align-items:center;gap:5px}
+#photoInputRow .upload{order:0}
+#photoInputRow .photo-fit-control{order:1}
+#photoInputRow #addOverlayImage{order:2}
+#photoInputRow #inspectorPhotoControlOpacity{order:3}
+#photoInputRow #toggleImageFit,#photoInputRow #addOverlayImage,#photoInputRow #inspectorPhotoControlOpacity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex:1 0 88px;min-width:88px;min-height:58px;padding:6px;border-radius:12px;white-space:normal;text-align:center}
+#photoInputRow #toggleImageFit span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#photoInputRow .dock-action-icon svg,#photoInputRow svg{width:23px;height:23px;flex-shrink:0}
+#photoInputRow .dock-action-label{display:block;max-width:100%;font-size:12px;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
 #photoInputRow .dock-action-icon svg{width:20px;height:20px}
 #contextPhotoZoom{display:none!important}
 #collageSeamControls[hidden]{display:none!important}

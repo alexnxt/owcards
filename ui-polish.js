@@ -13,7 +13,8 @@
   const hint=complete?'Cambiar a llenar marco (puede recortar la foto)':'Cambiar a foto completa (con fondo de relleno)';
   if(toggle.dataset.fit!==mode){
    toggle.dataset.fit=mode;
-   toggle.innerHTML=editorIcon(complete?'fitContain':'fitCover')+'<span>'+name+'</span>';
+   toggle.innerHTML=editorIcon(complete?'fitContain':'fitCover')+'<span>Encaje</span>';
+   toggle.setAttribute('aria-pressed',String(complete));
    toggle.title=name+' · '+hint;
    toggle.setAttribute('aria-label',name+'. '+hint);
   }

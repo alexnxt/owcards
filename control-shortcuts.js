@@ -100,6 +100,15 @@
   create(desktop,type,action,label,icon,type==='photo'?'inspectorPhotoControl':'inspectorTextControl');
  }
  window.owPhotoControlShortcutOrder=['quickPhotoControlFit','quickPhotoControlOverlay','quickPhotoControlOpacity','quickPhotoControlFill'];
+ const photoActions=$('photoInputRow'),uploadAction=photoActions?.querySelector('.upload');
+ if(uploadAction){
+  for(const node of [...uploadAction.childNodes])if(node.nodeType===3)node.remove();
+  const visual=document.createElement('span');visual.className='photo-action-visual';
+  visual.innerHTML=editorIcon('replace')+'<span>Añadir</span>';uploadAction.append(visual);
+  uploadAction.title='Añadir fotos';
+ }
+ const overlayAction=$('addOverlayImage');
+ if(overlayAction){overlayAction.innerHTML=editorIcon('shortcutOverlay')+'<span>Superponer</span>';overlayAction.title='Superponer imagen';}
  // Reuse the existing back button and the dock's own selection restoration.
  window.owHasControlShortcut=()=>!!returning&&valid(returning)&&!drawer.hidden;
  window.owReturnControlShortcut=()=>{
@@ -144,6 +153,8 @@
    if(photoRow){
     const upload=photoRow.querySelector('.upload');
     if(upload&&photoRow.firstElementChild!==upload)photoRow.prepend(upload);
+    const fitBox=photoRow.querySelector('.photo-fit-control');
+    if(upload&&fitBox&&upload.nextElementSibling!==fitBox)upload.after(fitBox);
     const opacity=$('inspectorPhotoControlOpacity');
     if(opacity&&opacity.parentElement!==photoRow)photoRow.append(opacity);
     if(opacity)opacity.hidden=false;
