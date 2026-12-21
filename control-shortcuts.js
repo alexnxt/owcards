@@ -72,6 +72,7 @@
  function navigate(action,source){
   const target=source||window.owQuickActions.current()||selected();
   if(!valid(target)||document.querySelector('dialog[open]'))return;
+  if(action==='fit'){ $('toggleImageFit')?.click(); return; }
   // The image picker must open inside the original user gesture.
   if(action==='overlay'&&target.page.overlays.length>=12){$('addOverlayImage').click();return}
   cancel();prepare(target);
@@ -139,6 +140,20 @@
     const active=!!returning&&valid(returning)&&returning.action===button.dataset.shortcutAction;
     setEditorAttribute(button,'aria-pressed',String(active));
    }
+   const photoRow=$('photoInputRow');
+   if(photoRow){
+    const upload=photoRow.querySelector('.upload');
+    if(upload&&photoRow.firstElementChild!==upload)photoRow.prepend(upload);
+    const opacity=$('inspectorPhotoControlOpacity');
+    if(opacity&&opacity.parentElement!==photoRow)photoRow.append(opacity);
+    if(opacity)opacity.hidden=false;
+   }
+   const seam=$('collageSeamControls');
+   if(seam)seam.hidden=!(mobileTool==='photos'&&photoToolMode==='collage'&&usesCollage(state.pages[state.current]));
+   const minus=$('quickPhoto-minus'),plus=$('quickPhoto-plus');
+   if(minus&&plus){const filters=$('quickPhotoFilters');if(plus.parentElement!==strip)filters.before(plus);if(plus.previousElementSibling!==minus)plus.before(minus);}
+   const field=$('richContent');
+   if(field&&field.getClientRects().length){field.style.height='auto';field.style.height=Math.min(160,Math.max(48,field.scrollHeight))+'px';}
    if(window.owHasControlShortcut()&&!writing)back.hidden=false;
    back.classList.toggle('control-shortcut-back',window.owHasControlShortcut());
   }finally{busy=false}
@@ -153,6 +168,7 @@
  const before=render;render=function(refresh=true){before(refresh);update()};
  const refresh=refreshSelection;refreshSelection=function(){refresh();update()};
  document.addEventListener('click',()=>queueMicrotask(update));
+ document.addEventListener('input',()=>queueMicrotask(update));
  window.addEventListener('resize',()=>{clearHighlight();update()});
  update();
  // Every action in the scrollable row has a visible name, including photo actions.

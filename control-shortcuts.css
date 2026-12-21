@@ -20,5 +20,14 @@ html[data-theme] #contextActionDock #quickTextDelete:is(:hover,:focus-visible){c
 #contextInspectorBack>span{display:none}
 #contextInspectorBack.control-shortcut-back>span{display:inline}
 .shortcut-control-highlight{outline:2px solid var(--ui-accent);outline-offset:3px;border-radius:10px;scroll-margin-block:12px}
+#selectionControlShortcuts[data-selection-type=photo]{display:none!important}
+#photoInputRow{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:4px}
+#photoInputRow>*{flex:1 0 64px;min-width:64px}
+#photoInputRow #addOverlayImage{width:auto;flex:1 0 64px}
+#photoInputRow .control-shortcut{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;font-size:11px;min-height:44px}
+#photoInputRow .dock-action-icon svg{width:20px;height:20px}
+#contextPhotoZoom{display:none!important}
+#collageSeamControls[hidden]{display:none!important}
+body #textWritePane textarea{min-height:48px!important;max-height:160px;line-height:1.25;resize:vertical}
 html[data-theme] #selectionControlShortcuts button[aria-pressed=true]{color:var(--ui-accent)!important;background:var(--ui-active)!important}
 @media(max-width:850px){#selectionControlShortcuts:not([data-selection-type=overlay]){display:none!important}#toolDrawer .drawer-heading:has(#contextInspectorBack.control-shortcut-back:not([hidden])){flex-wrap:wrap}#contextInspectorBack.control-shortcut-back{order:-2;width:44px;flex:0 0 44px;padding:8px}#contextInspectorBack.control-shortcut-back>span{display:none}.drawer-heading:has(#contextInspectorBack.control-shortcut-back:not([hidden])) #selectionContext{min-width:90px}}

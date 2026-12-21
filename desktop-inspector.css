@@ -32,8 +32,8 @@ body.inspector-writing #richEditor #textAddMenuRow.simple-text-picker{display:no
  #desktopStart button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:10px 0;text-align:left}
  #desktopStart svg,#desktopTextActions svg{width:20px;height:20px}
  body.desktop-inspector #toolDrawerContent{overflow-x:hidden}
- body.desktop-inspector:not(.inspector-writing) #toolDrawer:has(#richEditor) #textWritePane{display:block!important;margin:10px 0}
- body.desktop-inspector:not(.inspector-writing) #textWritePane textarea{min-height:64px;height:76px;font-size:16px}
+ body.desktop-inspector:not(.inspector-writing) #toolDrawer:has(#richEditor) #textWritePane{display:block!important;margin:6px 0}
+ body.desktop-inspector:not(.inspector-writing) #textWritePane textarea{min-height:52px;height:56px;font-size:16px;line-height:1.25;padding:8px 10px}
  body.desktop-inspector:not(.inspector-writing) #writingHistory,body.desktop-inspector:not(.inspector-writing) #finishTextWriting{display:none!important}
  body.desktop-inspector #textWorkflow{margin:8px 0;gap:3px}body.desktop-inspector #textWorkflow button{font-size:12px;padding:7px 2px;min-width:0}
  body.desktop-inspector #textMode-write{display:none!important}

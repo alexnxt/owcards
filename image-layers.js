@@ -26,7 +26,8 @@
  range($('imageLayerRanges'),'y','Vertical',0,100,1,value=>edit('y',value));
  range($('imageLayerRanges'),'opacity','Opacidad',0,100,1,value=>edit('opacity',value));
  range(photoOpacity,'photoOpacity','Opacidad de la foto',0,100,1,value=>{const p=state.pages[state.current];if(activePhoto?.page!==p||!p.crops[activePhoto.index])return;p.crops[activePhoto.index].opacity=value;requestEditorPreview();persist()});
- const beforeNodes=toolNodes;toolNodes=function(name){let nodes=beforeNodes(name);if(name==='photos'&&photoToolMode==='photos'){const index=nodes.indexOf($('photoInputRow'));nodes.splice(index<0?0:index+1,0,add,panel);nodes.push(photoOpacity)}return nodes};
+ const beforeNodes=toolNodes;toolNodes=function(name){let nodes=beforeNodes(name);if(name==='photos'&&photoToolMode==='photos'){const row=$('photoInputRow');if(row&&!row.contains(add))row.insertBefore(add,row.firstChild);const index=nodes.indexOf(row);nodes.splice(index<0?0:index+1,0,panel);nodes.push(photoOpacity)}return nodes};
+ const photoInputRow=$('photoInputRow');if(photoInputRow&&!photoInputRow.contains(add))photoInputRow.insertBefore(add,photoInputRow.firstChild);
  function drawOutline(){
   const layer=selected(),rect=cv.getBoundingClientRect();
   outline.hidden=!layer||!rect.width||!!document.querySelector('dialog[open]');

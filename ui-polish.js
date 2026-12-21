@@ -19,12 +19,15 @@
   }
   setEditorProperty(toggle,'disabled',fit.disabled);
  }
- toggle.onclick=()=>{
+ toggle.onclick=(event)=>{
+  event.preventDefault();event.stopPropagation();
   if(fit.disabled)return;
   historyGroup=null;
-  fit.value=state.pages[state.current].imageFit==='contain'?'cover':'contain';
-  fit.dispatchEvent(new Event('input',{bubbles:true}));
-  historyGroup=null;
+  const page=state.pages[state.current];
+  page.imageFit=page.imageFit==='contain'?'cover':'contain';
+  render(false);
+  updateFit();
+  persist();
  };
  const previousRender=render;render=function(refresh=true){previousRender(refresh);updateFit()};
  updateFit();

@@ -10,7 +10,7 @@
  const seam=document.createElement('section');seam.id='collageSeamControls';seam.innerHTML='<label for="collageSeamBlend">Suavizar uniones</label><input id="collageSeamBlend" type="range" min="0" max="100" step="1" data-unit="%" aria-label="Suavizar uniones del collage"><div id="collageSeamGap" hidden><p class="panel-help">Para mezclar los bordes, quita la separación entre fotos.</p><button type="button" id="removeCollageGap">Quitar separación</button></div>';$('imagesPanel').append(seam);
  $('collageSeamBlend').oninput=()=>{const p=state.pages[state.current];p.seamBlend=+$('collageSeamBlend').value;requestEditorPreview();persist()};
  $('removeCollageGap').onclick=()=>{historyGroup=null;state.pages[state.current].gap=0;sync();persist()};
- const nodes=toolNodes;toolNodes=function(name){const result=nodes(name);return name==='collage'||name==='photos'&&photoToolMode==='collage'?[...result,seam]:result};
+ const nodes=toolNodes;toolNodes=function(name){const result=nodes(name);return name==='collage'?[...result,seam]:result};
  // Palette extraction is sampled at 32px per image and cached by image identity.
  const suggestions=document.createElement('section');suggestions.id='imageColorSuggestions';suggestions.innerHTML='<span class="palette-caption">De tus imágenes</span><div class="text-color-swatches" id="imageColorSwatches" role="group" aria-label="Colores sugeridos desde las imágenes"></div>';$('textColorPalette').before(suggestions);
  let paletteImages=[],palettePage=null;

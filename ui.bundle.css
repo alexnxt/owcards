@@ -348,12 +348,13 @@ html[data-theme] #quickTextDelete{color:var(--ui-accent)!important}
 
 /* ui-polish.css */
 /* Compact spacing without shrinking touch targets. */
-#photoInputRow{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7px;margin:0 0 4px}
+#photoInputRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:7px;margin:0 0 4px}
 #photoInputRow .upload{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;margin:0;font-size:12px}
 .photo-fit-control{min-width:0}
 #photoInputRow select{width:100%;min-height:44px;margin:0;font-size:13px;padding:8px}
 #photoInputRow #imageFit{display:none!important}
 #photoInputRow #toggleImageFit{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:44px;margin:0;padding:8px 5px;font-size:13px;line-height:1.25}
+#photoInputRow #addOverlayImage{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:44px;margin:0;padding:8px 5px;font-size:13px;line-height:1.25}
 #toggleImageFit svg{width:20px;height:20px;flex-shrink:0}
 #toggleImageFit span{min-width:0}
 .photo-fit-control>label,#richEditor>label[for=richTarget],#richPane-text>label[for=fontPickerOpen]{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0!important;margin:0!important;border:0!important}
@@ -543,8 +544,8 @@ body.inspector-writing #richEditor #textAddMenuRow.simple-text-picker{display:no
  #desktopStart button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:10px 0;text-align:left}
  #desktopStart svg,#desktopTextActions svg{width:20px;height:20px}
  body.desktop-inspector #toolDrawerContent{overflow-x:hidden}
- body.desktop-inspector:not(.inspector-writing) #toolDrawer:has(#richEditor) #textWritePane{display:block!important;margin:10px 0}
- body.desktop-inspector:not(.inspector-writing) #textWritePane textarea{min-height:64px;height:76px;font-size:16px}
+ body.desktop-inspector:not(.inspector-writing) #toolDrawer:has(#richEditor) #textWritePane{display:block!important;margin:6px 0}
+ body.desktop-inspector:not(.inspector-writing) #textWritePane textarea{min-height:52px;height:56px;font-size:16px;line-height:1.25;padding:8px 10px}
  body.desktop-inspector:not(.inspector-writing) #writingHistory,body.desktop-inspector:not(.inspector-writing) #finishTextWriting{display:none!important}
  body.desktop-inspector #textWorkflow{margin:8px 0;gap:3px}body.desktop-inspector #textWorkflow button{font-size:12px;padding:7px 2px;min-width:0}
  body.desktop-inspector #textMode-write{display:none!important}
@@ -1141,5 +1142,14 @@ html[data-theme] #contextActionDock #quickTextDelete:is(:hover,:focus-visible){c
 #contextInspectorBack>span{display:none}
 #contextInspectorBack.control-shortcut-back>span{display:inline}
 .shortcut-control-highlight{outline:2px solid var(--ui-accent);outline-offset:3px;border-radius:10px;scroll-margin-block:12px}
+#selectionControlShortcuts[data-selection-type=photo]{display:none!important}
+#photoInputRow{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:4px}
+#photoInputRow>*{flex:1 0 64px;min-width:64px}
+#photoInputRow #addOverlayImage{width:auto;flex:1 0 64px}
+#photoInputRow .control-shortcut{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;font-size:11px;min-height:44px}
+#photoInputRow .dock-action-icon svg{width:20px;height:20px}
+#contextPhotoZoom{display:none!important}
+#collageSeamControls[hidden]{display:none!important}
+body #textWritePane textarea{min-height:48px!important;max-height:160px;line-height:1.25;resize:vertical}
 html[data-theme] #selectionControlShortcuts button[aria-pressed=true]{color:var(--ui-accent)!important;background:var(--ui-active)!important}
 @media(max-width:850px){#selectionControlShortcuts:not([data-selection-type=overlay]){display:none!important}#toolDrawer .drawer-heading:has(#contextInspectorBack.control-shortcut-back:not([hidden])){flex-wrap:wrap}#contextInspectorBack.control-shortcut-back{order:-2;width:44px;flex:0 0 44px;padding:8px}#contextInspectorBack.control-shortcut-back>span{display:none}.drawer-heading:has(#contextInspectorBack.control-shortcut-back:not([hidden])) #selectionContext{min-width:90px}}
