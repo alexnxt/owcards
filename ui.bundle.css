@@ -470,6 +470,10 @@ html[data-theme] body header .brand .brand-mark{display:block;flex:0 0 46px;widt
 @font-face{font-family:OWRoboto;src:url(fonts/roboto.ttf) format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:OWRoboto;src:url(fonts/roboto-italic.ttf) format('truetype');font-weight:100 900;font-style:italic;font-display:swap}
 
+@font-face{font-family:OWAnton;src:url(fonts/anton.ttf) format('truetype');font-display:swap}
+@font-face{font-family:OWBarlowCondensed;src:url(fonts/barlow-condensed.ttf) format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:OWSairaCondensed;src:url(fonts/saira-condensed.ttf) format('truetype');font-weight:700;font-display:swap}
+
 /* simplified-workflow.css */
 #textWorkflow{display:flex;gap:5px;margin:14px 0}#textWorkflow button{flex:1;min-height:42px;padding:9px 5px;font-size:13px}#textWritePane textarea{width:100%;font-size:17px;min-height:110px;line-height:1.5}#textStylePane>.rich-tabs{margin-top:0}#textStylePane .rich-tabs button{min-height:40px}#textResetMenu{border-top:1px solid var(--ui-line);margin-top:14px;padding:12px 0}#textResetMenu>summary{font-size:13px;cursor:pointer}#textResetMenu button{display:block;width:100%;text-align:left;font-size:13px;margin-top:8px;padding:10px}#finishTextWriting{display:none}#collageHint{margin:14px 0}#removeImage{margin-top:14px;width:100%}.photo-frame>summary{min-height:40px;display:flex;align-items:center;font-size:13px!important}.photo-frame>summary:before{content:'▸';margin-right:8px}.photo-frame[open]>summary:before{content:'▾'}
 @media(max-width:850px){
@@ -1134,6 +1138,11 @@ html[data-theme] #colorSamplerDialog{width:min(700px,calc(100vw - 24px));max-hei
 html[data-theme] #contextActionDock #quickTextDelete:is(:hover,:focus-visible){color:#d94b46!important;background:color-mix(in srgb,#d94b46 12%,var(--ui-panel))!important}
 #selectionControlShortcuts{display:flex;align-items:center;gap:4px;justify-content:center;flex:0 0 auto;min-width:0;margin:0 0 12px;padding:4px 0}
 #selectionControlShortcuts[hidden],.control-shortcut[hidden]{display:none!important}
+#quickTagPresets[hidden]{display:none!important}
+#quickTagPresets{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 70px;min-width:70px;min-height:56px;padding:5px 4px;color:var(--ui-text)}
+#quickTagPresets .quick-tag-visual{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;line-height:1.25;pointer-events:none}
+#quickTagPresets select{position:absolute;inset:0;width:100%;height:100%;min-height:48px;opacity:0;cursor:pointer}
+#quickTagPresets:focus-within{outline:2px solid var(--ui-focus);outline-offset:2px;border-radius:8px}
 #selectionControlShortcuts .control-shortcut{display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:5px 2px;gap:4px}
 #selectionControlShortcuts .dock-action-label{font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #contextDockActions>.control-shortcut{display:flex;flex:0 0 52px;flex-direction:column;align-items:center;justify-content:center;min-width:44px;min-height:48px;gap:3px;padding:4px 3px}

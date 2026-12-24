@@ -100,6 +100,13 @@
   create(desktop,type,action,label,icon,type==='photo'?'inspectorPhotoControl':'inspectorTextControl');
  }
  window.owPhotoControlShortcutOrder=['quickPhotoControlFit','quickPhotoControlOverlay','quickPhotoControlOpacity','quickPhotoControlFill'];
+ // Use the same preset list and editing path as the text inspector.
+ const tagQuick=document.createElement('div'),tagSelect=document.createElement('select');
+ tagQuick.id='quickTagPresets';tagQuick.hidden=true;tagSelect.setAttribute('aria-label','Elegir etiqueta predefinida');tagSelect.title='Elegir etiqueta predefinida';
+ tagSelect.append(new Option('Etiquetas',''));
+ for(const option of $('tagPresetPicker').options)if(option.value)tagSelect.add(new Option(option.textContent,option.value));
+ const tagVisual=document.createElement('span');tagVisual.className='quick-tag-visual';tagVisual.setAttribute('aria-hidden','true');tagVisual.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h9l9 9-8 8-9-9V4Z"/><circle cx="8" cy="8" r="1"/></svg><span>Etiquetas</span>';tagQuick.append(tagVisual,tagSelect);$('quickTextAdd').after(tagQuick);document.addEventListener('DOMContentLoaded',()=>{const anchor=$('quickTextAdd').closest('.split-add-text');if(anchor)anchor.after(tagQuick)});
+ tagSelect.onchange=()=>{const value=tagSelect.value;tagSelect.value='';const selection=window.owQuickActions.current();if(!value||selection?.type!=='text'||selection.key!=='tag')return;const picker=$('tagPresetPicker');$('richTarget').value='tag';picker.value=value;picker.dispatchEvent(new Event('change',{bubbles:true}));};
  const photoActions=$('photoInputRow'),uploadAction=photoActions?.querySelector('.upload');
  if(uploadAction){
   for(const node of [...uploadAction.childNodes])if(node.nodeType===3)node.remove();
@@ -137,6 +144,7 @@
    if(returning&&(!valid(returning)||drawer.hidden))cancel();
    const target=selected(),quick=window.owQuickActions.current(),writing=document.body.classList.contains('inspector-writing');
    const kind=target?.type==='text'?'text':'photo';
+   tagQuick.hidden=!(quick?.type==='text'&&quick.key==='tag'&&!dock.hidden&&dock.dataset.textView==='main');
    desktop.hidden=isMobileEditor()&&target?.type!=='overlay'||drawer.hidden||!target||writing||mobileTool!==(kind==='text'?'text':'photos');
    desktop.dataset.selectionType=target?.type||'';
    for(const button of buttons){

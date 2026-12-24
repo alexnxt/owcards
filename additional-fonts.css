@@ -6,3 +6,7 @@
 @font-face{font-family:OWDDINCondensedBold;src:url(fonts/d-din-condensed-bold.ttf) format('truetype');font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:OWRoboto;src:url(fonts/roboto.ttf) format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:OWRoboto;src:url(fonts/roboto-italic.ttf) format('truetype');font-weight:100 900;font-style:italic;font-display:swap}
+
+@font-face{font-family:OWAnton;src:url(fonts/anton.ttf) format('truetype');font-display:swap}
+@font-face{font-family:OWBarlowCondensed;src:url(fonts/barlow-condensed.ttf) format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:OWSairaCondensed;src:url(fonts/saira-condensed.ttf) format('truetype');font-weight:700;font-display:swap}
