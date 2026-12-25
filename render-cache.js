@@ -1,5 +1,5 @@
 // Reuse preview nodes and rasterize only cards whose content or resources changed.
-const cardPreviewCache=new WeakMap();let cardPreviewOrder=[],cardPreviewFontRevision=0;
+const cardPreviewCache=new WeakMap();let cardPreviewOrder=[],cardPreviewFontRevision=0,cardPreviewRendering=false;
 const visibleCardPreviews=new Set();
 // These budgets cover reusable decoded surfaces, not originals saved in the project.
 const PHOTO_CACHE_BUDGET=64*1024*1024;
@@ -74,7 +74,7 @@ function renderCardPreviews(){
   let src=imageAssets(p),key=state.format+':'+i+':'+cardPreviewFontRevision+':'+JSON.stringify(p,(key,value)=>key==='image'||key==='images'||key==='src'?undefined:value);
   if(item.key===key&&src.length===item.sources.length&&src.every((s,j)=>s===item.sources[j]))return;
   if(typeof photoFilterPreviewActive!=='undefined'&&photoFilterPreviewActive&&item.key!==null)return;
-  draw(item.canvas,p,i,state.format,240);
+  cardPreviewRendering=true;try{draw(item.canvas,p,i,state.format,240)}finally{cardPreviewRendering=false}
   item.key=src.every(source=>imageCache.get(source)?.naturalWidth)?key:null;
   item.sources=src.slice();
  });
