@@ -10,6 +10,30 @@
  file.type='file';file.hidden=true;file.accept='image/png,image/jpeg,image/webp';file.id='overlayImageFile';
  panel.id='imageLayersPanel';panel.innerHTML='<h3>Imágenes superpuestas</h3><div id="imageLayerChoices" role="group" aria-label="Seleccionar imagen superpuesta"></div><div id="imageLayerControls" hidden><div class="layer-heading"><strong id="imageLayerName"></strong><button type="button" id="lockImageLayer" aria-label="Bloquear posición"></button></div><div id="imageLayerRanges"></div><button type="button" id="resetImageLayerSize">Tamaño original</button><div class="layer-order"><button type="button" id="lowerImageLayer">'+editorIcon('pages')+'<span>Atrás</span></button><button type="button" id="raiseImageLayer">'+editorIcon('pages')+'<span>Adelante</span></button><button type="button" id="deleteImageLayer" aria-label="Eliminar imagen superpuesta">'+editorIcon('trash')+'</button></div></div>';
  photoOpacity.id='photoOpacityControl';
+ const strokePanel=document.createElement('section');
+ strokePanel.id='overlayStrokeControls';
+ strokePanel.innerHTML='<label class="overlay-stroke-toggle"><input id="overlayStrokeEnabled" type="checkbox"> Contorno</label><div id="overlayStrokeOptions" hidden><label class="overlay-stroke-color">Color <input id="overlayStrokeColor" type="color" value="#ffffff"></label><label for="overlayStrokeWidth">Grosor <output id="overlayStrokeWidthValue"></output></label><input id="overlayStrokeWidth" type="range" min="0" max="40" step="1" aria-label="Grosor del contorno"><label for="overlayStrokeOpacity">Opacidad <output id="overlayStrokeOpacityValue"></output></label><input id="overlayStrokeOpacity" type="range" min="0" max="100" step="1" aria-label="Opacidad del contorno"></div>';
+ panel.querySelector('#resetImageLayerSize').after(strokePanel);
+ const defaultStroke=()=>({enabled:false,color:'#ffffff',width:4,opacity:100});
+ function changeStroke(key,value){
+  const layer=selected();if(!layer)return;
+  layer.stroke={...defaultStroke(),...layer.stroke,[key]:value};
+  requestEditorPreview();persist();updateStroke(layer);
+ }
+ function updateStroke(layer){
+  const stroke={...defaultStroke(),...layer?.stroke};
+  $('overlayStrokeEnabled').checked=stroke.enabled;
+  $('overlayStrokeOptions').hidden=!stroke.enabled;
+  for(const [id,value] of [['overlayStrokeColor',stroke.color],['overlayStrokeWidth',stroke.width],['overlayStrokeOpacity',stroke.opacity]]){
+   if(document.activeElement!==$(id))$(id).value=value;
+  }
+  setEditorText($('overlayStrokeWidthValue'),stroke.width+' px');
+  setEditorText($('overlayStrokeOpacityValue'),stroke.opacity+' %');
+ }
+ strokePanel.querySelector('#overlayStrokeEnabled').onchange=e=>{historyGroup=null;changeStroke('enabled',e.target.checked);historyGroup=null};
+ strokePanel.querySelector('#overlayStrokeColor').oninput=e=>changeStroke('color',e.target.value);
+ strokePanel.querySelector('#overlayStrokeWidth').oninput=e=>changeStroke('width',+e.target.value);
+ strokePanel.querySelector('#overlayStrokeOpacity').oninput=e=>changeStroke('opacity',+e.target.value);
  outline.id='imageLayerOutline';outline.hidden=true;outline.setAttribute('aria-hidden','true');
  outline.innerHTML='<span>Imagen superpuesta</span>';
  document.body.append(file,outline);$('imagesPanel').append(add,panel,photoOpacity);
@@ -77,6 +101,7 @@
   panel.querySelectorAll('[data-layer-id]').forEach(button=>setEditorAttribute(button,'aria-pressed',String(button.dataset.layerId===layer?.id)));
   $('imageLayerControls').hidden=!layer;
   if(layer){
+   updateStroke(layer);
    setEditorText($('imageLayerName'),'Imagen superpuesta '+(page.overlays.indexOf(layer)+1));
    for(const key of ['width','x','y','opacity']){
     const {input,output}=ranges[key];let value=layer[key];
