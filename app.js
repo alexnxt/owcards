@@ -201,9 +201,10 @@ function add(copy){if(state.pages.length>=30)return toast('Puedes crear hasta 30
 $('add').onclick=()=>add(false);$('duplicate').onclick=()=>add(true);$('delete').onclick=()=>{if(state.pages.length<=1)return;state.pages.splice(state.current,1);state.current=Math.min(state.current,state.pages.length-1);sync();persist()};function move(d){let a=state.current,b=a+d;if(b<0||b>=state.pages.length)return;[state.pages[a],state.pages[b]]=[state.pages[b],state.pages[a]];state.current=b;sync();persist()}$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);$('pagesTab').onclick=()=>$('pages').scrollIntoView({behavior:'smooth',block:'center'});$('editTab').onclick=()=>$('title').focus();
 
 for(let k of ['bodyBold','bodyItalic','bodyUpper'])$(k).onclick=()=>{let p=state.pages[state.current];p[k]=!p[k];sync();persist()};
-async function preparePhoto(file){
+async function preparePhoto(file,onDimensions){
   const bitmap=await createImageBitmap(file);
   try{
+    onDimensions?.(bitmap.width,bitmap.height);
     const longestSide=Math.max(bitmap.width,bitmap.height);
     if(longestSide<=1920){
       return await new Promise((resolve,reject)=>{
