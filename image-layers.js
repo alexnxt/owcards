@@ -8,7 +8,7 @@
  const add=document.createElement('button'),file=document.createElement('input'),panel=document.createElement('div'),photoOpacity=document.createElement('div'),outline=document.createElement('div');
  add.id='addOverlayImage';add.type='button';add.innerHTML=editorIcon('photos')+'<span>Superponer imagen</span>';
  file.type='file';file.hidden=true;file.accept='image/png,image/jpeg,image/webp';file.id='overlayImageFile';
- panel.id='imageLayersPanel';panel.innerHTML='<h3>Imágenes superpuestas</h3><div id="imageLayerChoices" role="group" aria-label="Seleccionar imagen superpuesta"></div><div id="imageLayerControls" hidden><div class="layer-heading"><strong id="imageLayerName"></strong><button type="button" id="lockImageLayer" aria-label="Bloquear posición"></button></div><div id="imageLayerRanges"></div><div class="layer-order"><button type="button" id="lowerImageLayer">'+editorIcon('pages')+'<span>Atrás</span></button><button type="button" id="raiseImageLayer">'+editorIcon('pages')+'<span>Adelante</span></button><button type="button" id="deleteImageLayer" aria-label="Eliminar imagen superpuesta">'+editorIcon('trash')+'</button></div></div>';
+ panel.id='imageLayersPanel';panel.innerHTML='<h3>Imágenes superpuestas</h3><div id="imageLayerChoices" role="group" aria-label="Seleccionar imagen superpuesta"></div><div id="imageLayerControls" hidden><div class="layer-heading"><strong id="imageLayerName"></strong><button type="button" id="lockImageLayer" aria-label="Bloquear posición"></button></div><div id="imageLayerRanges"></div><button type="button" id="resetImageLayerSize">Tamaño original</button><div class="layer-order"><button type="button" id="lowerImageLayer">'+editorIcon('pages')+'<span>Atrás</span></button><button type="button" id="raiseImageLayer">'+editorIcon('pages')+'<span>Adelante</span></button><button type="button" id="deleteImageLayer" aria-label="Eliminar imagen superpuesta">'+editorIcon('trash')+'</button></div></div>';
  photoOpacity.id='photoOpacityControl';
  outline.id='imageLayerOutline';outline.hidden=true;outline.setAttribute('aria-hidden','true');
  outline.innerHTML='<span>Imagen superpuesta</span>';
@@ -21,7 +21,10 @@
   row.append(heading,input);host.append(row);ranges[key]={input,output};return input;
  }
  function edit(key,value){const layer=selected();if(!layer||layer.locked&&key!=='opacity')return;layer[key]=value;requestEditorPreview();persist()}
- range($('imageLayerRanges'),'width','Tamaño',5,100,1,value=>edit('width',value));
+ range($('imageLayerRanges'),'width','Tamaño',1,400,1,value=>{
+  const layer=selected(),image=layer&&picture(layer.src);if(!image)return;
+  edit('width',Math.max(OVERLAY_MIN_WIDTH,Math.min(OVERLAY_MAX_WIDTH,overlayNaturalWidth(image,cv.width,layer.nativeWidth)*value/100)));
+ });
  range($('imageLayerRanges'),'x','Horizontal',0,100,1,value=>edit('x',value));
  range($('imageLayerRanges'),'y','Vertical',0,100,1,value=>edit('y',value));
  range($('imageLayerRanges'),'opacity','Opacidad',0,100,1,value=>edit('opacity',value));
@@ -51,12 +54,12 @@
   add.disabled=true;
   const revision=owProjectStorage.revision;
   try{
-   const src=await preparePhoto(chosen),image=new Image();image.src=src;await image.decode();
+   let nativeWidth;const src=await preparePhoto(chosen,width=>nativeWidth=width),image=new Image();image.src=src;await image.decode();
    if(page!==state.pages[state.current]||revision!==owProjectStorage.revision)return toast('La tarjeta cambió. Vuelve a añadir la imagen.');
    if(page.overlays.length>=12)return;
    imageCache.set(src,image);
-   const layer={id:crypto.randomUUID(),src,x:50,y:50,width:Math.min(40,60*cv.height/cv.width*(image.naturalWidth/image.naturalHeight)),ratio:image.naturalWidth/image.naturalHeight,opacity:100,locked:false};
-   layer.width=Math.max(5,layer.width);
+   const layer={id:crypto.randomUUID(),src,x:50,y:50,width:overlayNaturalWidth(image,cv.width,nativeWidth),nativeWidth,ratio:image.naturalWidth/image.naturalHeight,opacity:100,locked:false};
+   layer.width=Math.max(OVERLAY_MIN_WIDTH,layer.width);
    historyGroup=null;page.overlays.push(layer);choose(layer);sync();persist();historyGroup=null;
    window.dispatchEvent(new CustomEvent('owcards-overlay-added',{detail:{page,layer}}));
   }catch{toast('No se pudo abrir la imagen superpuesta.')}
@@ -75,10 +78,23 @@
   $('imageLayerControls').hidden=!layer;
   if(layer){
    setEditorText($('imageLayerName'),'Imagen superpuesta '+(page.overlays.indexOf(layer)+1));
-   for(const key of ['width','x','y','opacity']){const {input,output}=ranges[key];if(document.activeElement!==input)input.value=layer[key];setEditorText(output,Math.round(layer[key])+' %');setEditorProperty(input,'disabled',layer.locked&&key!=='opacity')}
+   for(const key of ['width','x','y','opacity']){
+    const {input,output}=ranges[key];let value=layer[key];
+    if(key==='width'){
+     const image=picture(layer.src),native=image&&overlayNaturalWidth(image,cv.width,layer.nativeWidth);
+     value=native?100*layer.width/native:100;
+     input.min=String(native?Math.min(1,100*OVERLAY_MIN_WIDTH/native):1);
+     input.max=String(native?Math.min(100*OVERLAY_MAX_WIDTH/native,Math.max(400,Math.ceil(value/100)*100)):400);
+     input.step='any';
+    }
+    if(document.activeElement!==input)input.value=value;
+    setEditorText(output,(key==='width'?Number(value.toFixed(2)):Math.round(value))+' %');
+    setEditorProperty(input,'disabled',layer.locked&&key!=='opacity');
+   }
    const lock=$('lockImageLayer'),label=layer.locked?'Desbloquear posición':'Bloquear posición';
    setEditorAttribute(lock,'aria-label',label);setEditorAttribute(lock,'title',label);setEditorAttribute(lock,'aria-pressed',String(layer.locked));
    if(lock.dataset.locked!==String(layer.locked)){lock.dataset.locked=String(layer.locked);lock.innerHTML=editorIcon(layer.locked?'layerLocked':'layerUnlocked')}
+   $('resetImageLayerSize').disabled=layer.locked||!picture(layer.src);
    $('lowerImageLayer').disabled=page.overlays.indexOf(layer)===0;
    $('raiseImageLayer').disabled=page.overlays.indexOf(layer)===page.overlays.length-1;
   }
@@ -88,6 +104,7 @@
   window.refreshPrecisionControls?.();
   drawOutline();
  }
+ $('resetImageLayerSize').onclick=()=>{const layer=selected(),image=layer&&picture(layer.src);if(!layer||layer.locked||!image)return;historyGroup=null;layer.width=overlayNaturalWidth(image,cv.width,layer.nativeWidth);render(false);persist();historyGroup=null};
  $('lockImageLayer').onclick=()=>{const layer=selected();if(!layer)return;historyGroup=null;layer.locked=!layer.locked;render(false);persist()};
  function reorder(delta){const page=state.pages[state.current],layer=selected(),index=page.overlays.indexOf(layer);if(index<0||index+delta<0||index+delta>=page.overlays.length)return;historyGroup=null;[page.overlays[index],page.overlays[index+delta]]=[page.overlays[index+delta],page.overlays[index]];render(false);persist()}
  $('lowerImageLayer').onclick=()=>reorder(-1);$('raiseImageLayer').onclick=()=>reorder(1);
