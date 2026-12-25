@@ -4,16 +4,16 @@
  function enqueue(files,options={}){const page=options.page||state.pages[state.current],list=[...files];const task=queue.then(()=>importPhotos(list,page,options));queue=task.catch(()=>{});return task}
  async function importPhotos(files,page,options){
   if(page!==state.pages[state.current])return toast('La tarjeta cambió. Vuelve a añadir la foto.');normalize(page);
-  const replacing=Number.isInteger(options.index),limit=replacing?1:10-sources(page).length;
-  if(!limit)return toast('Máximo 10 imágenes. Quita una para añadir otra.');
+  const replacing=Number.isInteger(options.index),limit=replacing?1:MAX_COLLAGE_IMAGES-sources(page).length;
+  if(!limit)return toast('Máximo 16 imágenes. Quita una para añadir otra.');
   const chosen=files.filter(file=>types.has(file.type)&&file.size<=20*1024*1024).slice(0,limit);
-  if(chosen.length<files.length)toast(replacing?'Se usará una imagen para reemplazar la foto.':'Usa PNG, JPG o WebP de menos de 20 MB. Máximo 10 fotos por tarjeta.');
+  if(chosen.length<files.length)toast(replacing?'Se usará una imagen para reemplazar la foto.':'Usa PNG, JPG o WebP de menos de 20 MB. Máximo 16 fotos por tarjeta.');
   if(!chosen.length)return;
   if(replacing&&(page.crops[options.index]?.locked||sources(page)[options.index]!==options.source))return toast('La foto cambió o está bloqueada. Selecciónala de nuevo.');
   const prepared=[];for(const file of chosen){try{prepared.push(await preparePhoto(file))}catch{toast('No se pudo abrir '+file.name)}}if(!prepared.length)return;
   if(page!==state.pages[state.current])return toast('La tarjeta cambió. Vuelve a añadir la foto.');
   if(replacing&&(page.crops[options.index]?.locked||sources(page)[options.index]!==options.source))return toast('La foto cambió o está bloqueada. Selecciónala de nuevo.');
-  const previousCount=sources(page).length,room=10-previousCount;if(!replacing&&!room)return toast('La tarjeta ya tiene 10 fotos.');
+  const previousCount=sources(page).length,room=MAX_COLLAGE_IMAGES-previousCount;if(!replacing&&!room)return toast('La tarjeta ya tiene 16 fotos.');
   historyGroup=null;let index;
   if(replacing){index=options.index;page.images[index]=prepared[0];page.crops[index]={x:50,y:50,zoom:1}}
   else{const incoming=prepared.slice(0,room);index=previousCount+incoming.length-1;page.images.push(...incoming);for(let i=previousCount;i<page.images.length;i++)page.crops[i]={x:50,y:50,zoom:1};photoToolMode='photos'}
