@@ -6,7 +6,7 @@
  function target(pt){
   if(!available()||selectedText||window.owSelectionCleared)return null;
   const page=state.pages[state.current],overlay=window.owSelectedOverlay?.();
-  if(overlay){const layer=overlay.layer,r=imageLayerRect(layer,cv.width,cv.height);if(layer.locked||pt.x<r.x||pt.y<r.y||pt.x>r.x+r.w||pt.y>r.y+r.h)return null;return {page,layer,original:{width:layer.width,x:layer.x,y:layer.y}}}
+  if(overlay){const layer=overlay.layer;if(layer.locked||!imageLayerContains(layer,pt,cv.width,cv.height))return null;return {page,layer,original:{width:layer.width,x:layer.x,y:layer.y}}}
   if(activePhoto?.page!==page)return null;const index=activePhoto.index,crop=page.crops[index];if(!crop||crop.locked||photoIndexAt(page,pt,cv.width,cv.height)!==index)return null;
   const src=sources(page)[index],im=picture(src);if(!im)return null;const photo=croppedPhoto(im,crop.region),m=page.margin;
   const box=usesCollage(page)?cells(sources(page).length,cv.width-2*m,cv.height-2*m,page.collageStyle,page.gap)[index].map((v,i)=>i<2?v+m:v):[0,0,cv.width,cv.height];

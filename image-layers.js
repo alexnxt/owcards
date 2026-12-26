@@ -52,6 +52,7 @@
  range($('imageLayerRanges'),'x','Horizontal',0,100,1,value=>edit('x',value));
  range($('imageLayerRanges'),'y','Vertical',0,100,1,value=>edit('y',value));
  range($('imageLayerRanges'),'opacity','Opacidad',0,100,1,value=>edit('opacity',value));
+ range($('imageLayerRanges'),'rotation','Rotación',-180,180,1,value=>edit('rotation',value));
  range(photoOpacity,'photoOpacity','Opacidad de la foto',0,100,1,value=>{const p=state.pages[state.current];if(activePhoto?.page!==p||!p.crops[activePhoto.index])return;p.crops[activePhoto.index].opacity=value;requestEditorPreview();persist()});
  const beforeNodes=toolNodes;toolNodes=function(name){let nodes=beforeNodes(name);if(name==='photos'&&photoToolMode==='photos'){const row=$('photoInputRow');if(row&&!row.contains(add))row.insertBefore(add,row.firstChild);const index=nodes.indexOf(row);nodes.splice(index<0?0:index+1,0,panel);nodes.push(photoOpacity)}return nodes};
  const photoInputRow=$('photoInputRow');if(photoInputRow&&!photoInputRow.contains(add))photoInputRow.insertBefore(add,photoInputRow.firstChild);
@@ -60,7 +61,7 @@
   outline.hidden=!layer||!rect.width||!!document.querySelector('dialog[open]');
   if(outline.hidden)return;
   const box=imageLayerRect(layer,cv.width,cv.height);
-  Object.assign(outline.style,{left:rect.left+box.x*rect.width/cv.width+'px',top:rect.top+box.y*rect.height/cv.height+'px',width:box.w*rect.width/cv.width+'px',height:box.h*rect.height/cv.height+'px'});
+  Object.assign(outline.style,{left:rect.left+box.x*rect.width/cv.width+'px',top:rect.top+box.y*rect.height/cv.height+'px',width:box.w*rect.width/cv.width+'px',height:box.h*rect.height/cv.height+'px',transform:'rotate('+(layer.rotation||0)+'deg)'});
   outline.classList.toggle('is-locked',layer.locked);
  }
  function choose(layer){
@@ -103,8 +104,8 @@
   if(layer){
    updateStroke(layer);
    setEditorText($('imageLayerName'),'Imagen superpuesta '+(page.overlays.indexOf(layer)+1));
-   for(const key of ['width','x','y','opacity']){
-    const {input,output}=ranges[key];let value=layer[key];
+   for(const key of ['width','x','y','opacity','rotation']){
+    const {input,output}=ranges[key];let value=layer[key]??0;
     if(key==='width'){
      const image=picture(layer.src),native=image&&overlayNaturalWidth(image,cv.width,layer.nativeWidth);
      value=native?100*layer.width/native:100;
@@ -113,7 +114,7 @@
      input.step='any';
     }
     if(document.activeElement!==input)input.value=value;
-    setEditorText(output,(key==='width'?Number(value.toFixed(2)):Math.round(value))+' %');
+    setEditorText(output,(key==='width'?Number(value.toFixed(2)):Math.round(value))+(key==='rotation'?'°':' %'));
     setEditorProperty(input,'disabled',layer.locked&&key!=='opacity');
    }
    const lock=$('lockImageLayer'),label=layer.locked?'Desbloquear posición':'Bloquear posición';
@@ -135,8 +136,33 @@
  $('lowerImageLayer').onclick=()=>reorder(-1);$('raiseImageLayer').onclick=()=>reorder(1);
  window.owRemoveOverlay=()=>{const page=state.pages[state.current],layer=selected();if(!layer)return;historyGroup=null;page.overlays.splice(page.overlays.indexOf(layer),1);active=null;window.owFinishSelection();sync();persist();historyGroup=null;toast('Imagen superpuesta eliminada. Deshacer la recupera.')};
  $('deleteImageLayer').onclick=window.owRemoveOverlay;
+ const duplicate=document.createElement('button');duplicate.type='button';duplicate.id='duplicateImageLayer';duplicate.textContent='Duplicar';
+ $('resetImageLayerSize').after(duplicate);
+ duplicate.onclick=()=>{
+  const page=state.pages[state.current],layer=selected();if(!layer)return;
+  if(page.overlays.length>=12)return toast('Puedes superponer hasta 12 imágenes por tarjeta.');
+  historyGroup=null;const copy={...structuredClone(layer),id:crypto.randomUUID(),x:Math.min(100,layer.x+3),y:Math.min(100,layer.y+3),locked:false};
+  page.overlays.push(copy);choose(copy);sync();persist();historyGroup=null;
+ };
+ // Stickers are ordinary image layers, so all existing editing tools apply.
+ window.owInsertSticker=async(src,options={})=>{
+  const current=state.pages[state.current],image=new Image();image.src=src;await image.decode();
+  if(current!==state.pages[state.current])throw Error('La tarjeta cambió.');
+  const pages=options.all?state.pages:[current];
+  if(pages.some(p=>(p.overlays||[]).length>=12))throw Error('Alguna tarjeta ya tiene 12 imágenes superpuestas.');
+  historyGroup=null;let chosen;
+  for(const page of pages){
+   page.overlays??=[];
+   const pos=options.position||{},layer={id:crypto.randomUUID(),src,x:pos.x??50,y:pos.y??50,width:pos.width??18,ratio:image.naturalWidth/image.naturalHeight,nativeWidth:options.nativeWidth||image.naturalWidth,opacity:pos.opacity??100,rotation:pos.rotation??0,locked:false,stickerId:options.id};
+   if(!layer.stickerId)delete layer.stickerId;
+   page.overlays.push(layer);if(page===current)chosen=layer;
+  }
+  imageCache.set(src,image);if(chosen)choose(chosen);sync();persist();historyGroup=null;
+  if(chosen)window.dispatchEvent(new CustomEvent('owcards-overlay-added',{detail:{page:current,layer:chosen}}));
+  return chosen;
+ };
  window.owNudgeOverlay=(layer,axis,direction,step)=>{if(layer.locked)return false;const next=Math.max(0,Math.min(100,layer[axis]+direction*step/(axis==='x'?cv.width:cv.height)*100));if(next===layer[axis])return false;layer[axis]=next;return true};
- function hit(event){const page=state.pages[state.current],pt=point(event);if(textHitKeys(page).some(key=>page[key]&&textBounds[key]&&pt.x>=textBounds[key].x&&pt.x<=textBounds[key].x+textBounds[key].w&&pt.y>=textBounds[key].y&&pt.y<=textBounds[key].y+textBounds[key].h))return null;return [...page.overlays].reverse().find(layer=>{const r=imageLayerRect(layer,cv.width,cv.height);return pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h})}
+ function hit(event){const page=state.pages[state.current],pt=point(event);if(textHitKeys(page).some(key=>page[key]&&textBounds[key]&&pt.x>=textBounds[key].x&&pt.x<=textBounds[key].x+textBounds[key].w&&pt.y>=textBounds[key].y&&pt.y<=textBounds[key].y+textBounds[key].h))return null;return [...page.overlays].reverse().find(layer=>{return imageLayerContains(layer,pt,cv.width,cv.height)})}
  const down=cv.onpointerdown,move=cv.onpointermove,up=cv.onpointerup,cancel=cv.onpointercancel;
  cv.onpointerdown=event=>{
   const layer=hit(event);if(!layer||event.button!==0){active=null;drawOutline();return down(event)}

@@ -3,13 +3,18 @@ const OVERLAY_MIN_WIDTH=0.01,OVERLAY_MAX_WIDTH=10000;
 function imageAssets(page){return [...sources(page),...(page.overlays||[]).map(layer=>layer.src)]}
 function validImageLayers(page){
  if(page.overlays===undefined)return true;
- return Array.isArray(page.overlays)&&page.overlays.length<=12&&new Set(page.overlays.map(layer=>layer?.id)).size===page.overlays.length&&page.overlays.every(layer=>layer&&typeof layer.id==='string'&&layer.id.length<=100&&typeof layer.src==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(layer.src)&&['x','y','width','ratio','opacity'].every(key=>Number.isFinite(layer[key]))&&layer.x>=0&&layer.x<=100&&layer.y>=0&&layer.y<=100&&layer.width>=OVERLAY_MIN_WIDTH&&layer.width<=OVERLAY_MAX_WIDTH&&layer.ratio>0&&layer.ratio<=10000&&layer.opacity>=0&&layer.opacity<=100&&(layer.nativeWidth===undefined||Number.isFinite(layer.nativeWidth)&&layer.nativeWidth>=1&&layer.nativeWidth<=100000)&&validOverlayStroke(layer.stroke)&&typeof layer.locked==='boolean');
+ return Array.isArray(page.overlays)&&page.overlays.length<=12&&new Set(page.overlays.map(layer=>layer?.id)).size===page.overlays.length&&page.overlays.every(layer=>layer&&typeof layer.id==='string'&&layer.id.length<=100&&typeof layer.src==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(layer.src)&&['x','y','width','ratio','opacity'].every(key=>Number.isFinite(layer[key]))&&layer.x>=0&&layer.x<=100&&layer.y>=0&&layer.y<=100&&layer.width>=OVERLAY_MIN_WIDTH&&layer.width<=OVERLAY_MAX_WIDTH&&layer.ratio>0&&layer.ratio<=10000&&layer.opacity>=0&&layer.opacity<=100&&(layer.nativeWidth===undefined||Number.isFinite(layer.nativeWidth)&&layer.nativeWidth>=1&&layer.nativeWidth<=100000)&&(layer.rotation===undefined||Number.isFinite(layer.rotation)&&layer.rotation>=-180&&layer.rotation<=180)&&(layer.stickerId===undefined||typeof layer.stickerId==='string'&&layer.stickerId.length<=100)&&validOverlayStroke(layer.stroke)&&typeof layer.locked==='boolean');
 }
 function validOverlayStroke(stroke){return stroke===undefined||!!stroke&&typeof stroke.enabled==='boolean'&&/^#[a-f\d]{6}$/i.test(stroke.color)&&Number.isFinite(stroke.width)&&stroke.width>=0&&stroke.width<=40&&Number.isFinite(stroke.opacity)&&stroke.opacity>=0&&stroke.opacity<=100}
 function overlayNaturalWidth(image,cardWidth,nativeWidth){
  return Math.max(OVERLAY_MIN_WIDTH,Math.min(OVERLAY_MAX_WIDTH,100*(nativeWidth||image.naturalWidth||image.width)/cardWidth));
 }
 function imageLayerRect(layer,width,height){const w=width*layer.width/100,h=w/layer.ratio;return {x:width*layer.x/100-w/2,y:height*layer.y/100-h/2,w,h}}
+function imageLayerContains(layer,point,width,height){
+ const r=imageLayerRect(layer,width,height),cx=r.x+r.w/2,cy=r.y+r.h/2,a=-(layer.rotation||0)*Math.PI/180,dx=point.x-cx,dy=point.y-cy;
+ const x=cx+dx*Math.cos(a)-dy*Math.sin(a),y=cy+dx*Math.sin(a)+dy*Math.cos(a);
+ return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;
+}
 // Distance to the image's visible pixels, sampled at a bounded resolution.
 // The field is reused while changing the stroke color, width or opacity.
 const overlayStrokeCache=[];
@@ -56,6 +61,7 @@ function drawImageLayers(context,page,width,height){
   const image=picture(layer.src);if(!image)continue;
   const rect=imageLayerRect(layer,width,height);
   context.save();context.globalAlpha*=layer.opacity/100;
+  if(layer.rotation){context.translate(rect.x+rect.w/2,rect.y+rect.h/2);context.rotate(layer.rotation*Math.PI/180);context.translate(-rect.x-rect.w/2,-rect.y-rect.h/2)}
   const stroke=layer.stroke;
   if(stroke?.enabled&&stroke.width>0&&stroke.opacity>0){
    const surface=overlayStrokeSurface(image,rect,stroke);

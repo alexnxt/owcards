@@ -640,6 +640,23 @@ body #typographyQuickRow button{flex:0 0 40px;min-width:40px;width:40px;min-heig
 #overlayStrokeOptions>label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px;font-size:13px}
 #overlayStrokeOptions output{font-variant-numeric:tabular-nums;color:var(--ui-muted)}
 #overlayStrokeColor{width:44px;height:36px;padding:2px;cursor:pointer}
+#photoInputRow #openStickerLibrary{order:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px}
+#openStickerLibrary svg{flex-shrink:0}
+#duplicateImageLayer{margin-left:6px}
+#stickerLibraryDialog{width:min(520px,calc(100vw - 24px));max-height:85dvh;overflow:auto;border-radius:16px;padding:18px}
+.sticker-heading,.sticker-tabs,.sticker-footer{display:flex;align-items:center;gap:8px}
+.sticker-heading{justify-content:space-between}
+.sticker-heading h2{margin:0}
+.sticker-tabs,.sticker-footer{flex-wrap:wrap;margin:12px 0}
+.sticker-tabs button[aria-pressed=true]{border-color:var(--ui-accent);color:var(--ui-accent)}
+#stickerLibraryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.sticker-tile{position:relative;min-width:0;border:1px solid var(--ui-line);border-radius:12px}
+.sticker-pick{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px 7px;border:0;background:transparent;font-size:12px}
+.sticker-art{display:grid;place-items:center;width:58px;height:58px}
+.sticker-art svg,.sticker-art img{width:100%;height:100%;object-fit:contain}
+.sticker-star{position:absolute;right:2px;top:2px;border:0;background:var(--ui-panel);padding:2px 5px;font-size:17px;color:var(--ui-accent)}
+.sticker-all{display:flex;align-items:center;gap:8px;margin:8px 0}
+.sticker-all input,.overlay-stroke-toggle input{width:18px;height:18px;flex:0 0 18px;margin:0}
 #photoOpacityControl{margin:10px 0}
 #imageLayerOutline{position:fixed;z-index:55;pointer-events:none;border:2px solid var(--ui-accent);box-sizing:border-box}
 #imageLayerOutline.is-locked{border-style:dashed}

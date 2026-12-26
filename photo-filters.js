@@ -2,7 +2,14 @@
 (function(){
  restoreToolNodes();const panel=document.createElement('section');panel.id='photoFilterPanel';panel.setAttribute('aria-label','Filtros de la foto');panel.innerHTML='<div id="filterPhotoChoices" role="group" aria-label="Foto a ajustar"></div><p id="filterPhotoName"></p><div id="photoFilterPresets" role="group" aria-label="Filtros disponibles"></div><label for="photoFilterIntensity">Intensidad</label><input id="photoFilterIntensity" type="range" min="0" max="100" step="1" aria-label="Intensidad del filtro"><button id="applyFilterAllPhotos" type="button">'+editorIcon('pages')+'<span>Aplicar a todas las fotos</span></button><p id="photoFilterHint" class="panel-help">Solo cambia la foto seleccionada.</p>';$('imagesPanel').append(panel);
  const range=$('photoFilterIntensity'),buttons=[],photoButtons=[];let previews=null,pendingSource=null,lastPage=null,lastSources=[];
- function target(){let p=state.pages[state.current],n=sources(p).length,index=activePhoto?.page===p&&activePhoto.index<n?activePhoto.index:0;return{p,n,index,crop:p.crops[index]}}
+ let lastTargetPage=null,lastTargetIndex=0;
+ function target(){
+  let p=state.pages[state.current],n=sources(p).length;
+  if(lastTargetPage!==p){lastTargetPage=p;lastTargetIndex=0}
+  if(activePhoto?.page===p&&activePhoto.index<n)lastTargetIndex=activePhoto.index;
+  if(lastTargetIndex>=n)lastTargetIndex=0;
+  return{p,n,index:lastTargetIndex,crop:p.crops[lastTargetIndex]}
+ }
  const stack=document.createElement('ol'), add=document.createElement('button');
  stack.id='photoFilterStack';
  stack.setAttribute('aria-label','Filtros aplicados en orden');
@@ -181,7 +188,7 @@
   range.value=current?.intensity||0;
   $('applyFilterAllPhotos').disabled=n<2;
   photoButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-  if(visible&&n){activePhoto={page:p,index};previewPhotos(p,index)}
+  if(visible&&n){if(!window.owSelectionCleared)activePhoto={page:p,index};previewPhotos(p,index)}
   window.refreshPrecisionControls?.();
  }
  const nodes=toolNodes;toolNodes=function(name){if(name==='photos'&&photoToolMode==='filters')return[panel];return nodes(name)};
