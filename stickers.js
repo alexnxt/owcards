@@ -3,7 +3,7 @@
  const definitions=[['like','Me gusta'],['love','Me encanta'],['care','Me importa'],['haha','Me divierte'],['wow','Me asombra'],['sad','Me entristece'],['angry','Me enfada']];
  const builtins=definitions.map(([id,name])=>({id:'reaction-'+id,name,path:'assets/reactions/'+id+'.png'}));
  const raster=new Map(),prefsKey='owcards-sticker-prefs-v1';
- let prefs={favorites:[],recent:[],positions:{}},custom=[],database=null,tab='reactions',busy=false;
+ let prefs={favorites:[],recent:[],positions:{}},custom=[],database=null,tab='reactions',busy=false,addedInSession=0;
  try{const saved=JSON.parse(localStorage.getItem(prefsKey));if(saved) prefs={...prefs,...saved}}catch{}
  function savePrefs(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}}
  function openStore(){return new Promise((resolve,reject)=>{
@@ -45,8 +45,10 @@
    const label=document.createElement('span');label.textContent=item.name;pick.append(art,label);
    pick.onclick=async()=>{
     if(busy)return;busy=true;$('stickerLibraryStatus').textContent='Añadiendo…';
-    try{const src=await source(item);await window.owInsertSticker(src,{id:item.id,position:prefs.positions[item.id]||{x:82,y:82,width:18},all:$('stickerAllCards').checked});
-     prefs.recent=[item.id,...prefs.recent.filter(id=>id!==item.id)].slice(0,20);savePrefs();dialog.close();toast('Pegatina añadida.');
+    try{const src=await source(item),position=prefs.positions[item.id]||{x:82-(addedInSession%4)*6,y:82-Math.floor(addedInSession%12/4)*6,width:18};
+     await window.owInsertSticker(src,{id:item.id,position,all:$('stickerAllCards').checked});
+     addedInSession++;prefs.recent=[item.id,...prefs.recent.filter(id=>id!==item.id)].slice(0,20);savePrefs();
+     $('stickerLibraryStatus').textContent='Pegatinas añadidas: '+addedInSession+'. Puedes elegir otra.';
     }catch(error){$('stickerLibraryStatus').textContent=error.message||'No se pudo añadir la pegatina.'}finally{busy=false}
    };
    const updateStar=()=>{const on=prefs.favorites.includes(item.id);star.textContent=on?'★':'☆';star.title=on?'Quitar de favoritas':'Guardar en favoritas';star.setAttribute('aria-label',star.title+' · '+item.name);star.setAttribute('aria-pressed',String(on))};
@@ -56,7 +58,7 @@
   const layer=window.owSelectedOverlay?.()?.layer;
   $('saveStickerPosition').hidden=!layer?.stickerId;
  }
- launch.onclick=async()=>{await loaded;tab='reactions';$('stickerAllCards').checked=false;draw();dialog.showModal()};
+ launch.onclick=async()=>{await loaded;tab='reactions';addedInSession=0;$('stickerAllCards').checked=false;draw();if(!dialog.open)dialog.showModal()};
  $('closeStickerLibrary').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>refreshSelection());
  dialog.querySelectorAll('[data-sticker-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.stickerTab;draw()});
