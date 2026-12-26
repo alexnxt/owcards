@@ -97,7 +97,7 @@
   const changed=lastListPage!==page||lastLayers.length!==page.overlays.length||page.overlays.some((layer,i)=>layer.id!==lastLayers[i]?.id||layer.src!==lastLayers[i]?.src);
   if(changed){
    lastListPage=page;lastLayers=page.overlays.map(({id,src})=>({id,src}));const list=$('imageLayerChoices');list.replaceChildren();
-   page.overlays.forEach((layer,index)=>{const button=document.createElement('button'),image=document.createElement('img'),label=document.createElement('span');button.type='button';button.dataset.layerId=layer.id;image.src=layer.src;image.alt='';label.textContent='Imagen '+(index+1);button.append(image,label);button.onclick=()=>choose(layer);list.append(button)});
+   page.overlays.forEach((layer,index)=>{const button=document.createElement('button'),image=document.createElement('img'),label=document.createElement('span');button.type='button';button.dataset.layerId=layer.id;image.src=layer.src;image.alt='';label.textContent='Imagen '+(index+1);button.append(image,label);button.onclick=()=>{if(selected()===layer)window.owFinishSelection();else choose(layer)};list.append(button)});
   }
   panel.querySelectorAll('[data-layer-id]').forEach(button=>setEditorAttribute(button,'aria-pressed',String(button.dataset.layerId===layer?.id)));
   $('imageLayerControls').hidden=!layer;
@@ -177,7 +177,11 @@
  cv.onpointerup=event=>{if(!gesture)return up(event);if(gesture.id!==event.pointerId)return;const g=gesture;gesture=null;event.preventDefault();if(g.page!==state.pages[state.current])return;if(g.changed){historyGroup=null;render(false);persist();historyGroup=null}if(mobileTool!=='photos'||$('toolDrawer').hidden){photoToolMode='photos';activatePanel('photos')}update()};
  cv.onpointercancel=event=>{if(!gesture)return cancel(event);if(gesture.id!==event.pointerId)return;const g=gesture;gesture=null;g.layer.x=g.originalX;g.layer.y=g.originalY;render(false)};
  cv.addEventListener('lostpointercapture',event=>{if(gesture?.id===event.pointerId)cv.onpointercancel(event)});
- const finish=window.owFinishSelection;window.owFinishSelection=function(){if(gesture){gesture.layer.x=gesture.originalX;gesture.layer.y=gesture.originalY;gesture=null}active=null;finish();drawOutline()};
+ // Every selection exit, including clicks outside the card and Escape, clears the overlay.
+ window.addEventListener('owcards-selection-clearing',()=>{
+  if(gesture){gesture.layer.x=gesture.originalX;gesture.layer.y=gesture.originalY;gesture=null}
+  active=null;drawOutline();
+ });
  const removeAll=$('removeImage').onclick;$('removeImage').onclick=()=>{active=null;state.pages[state.current].overlays=[];removeAll()};
  const select=selectPhoto;selectPhoto=function(...args){active=null;select(...args);update()};
  const activate=activatePanel;activatePanel=function(name){if(name!=='photos')active=null;activate(name);update()};
